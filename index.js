@@ -29,6 +29,53 @@ function json(data, status = 200) {
   });
 }
 
+// AniRadar by XCOMIX - Search + Health
+// Original API by walterwhite-69 - kept.
+async function aniradarSearch(query, perPage = 10) {
+  const q = String(query || "").trim();
+  if (!q) return { query: "", count: 0, results: [] };
+  const res = await fetch("https://graphql.anilist.co", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      query: `query ($search: String, $perPage: Int) { Page(perPage: $perPage) { media(search: $search, type: ANIME) { id idMal title { romaji english native } coverImage { large } averageScore episodes status format startDate { year } } } }`,
+      variables: { search: q, perPage }
+    })
+  });
+  if (!res.ok) throw new Error("AniList search failed: " + res.status);
+  const j = await res.json();
+  const list = j?.data?.Page?.media || [];
+  return {
+    query: q,
+    count: list.length,
+    results: list.map((m) => ({
+      anilistId: m.id,
+      malId: m.idMal,
+      title: m.title?.english || m.title?.romaji || m.title?.native || "Unknown",
+      romaji: m.title?.romaji,
+      native: m.title?.native,
+      cover: m.coverImage?.large,
+      score: m.averageScore,
+      episodes: m.episodes,
+      status: m.status,
+      format: m.format,
+      year: m.startDate?.year
+    }))
+  };
+}
+
+function aniradarHealth(env) {
+  return {
+    status: "ok",
+    service: "AniRadar by XCOMIX",
+    basedOn: "Anivexa-API by walterwhite-69",
+    uptimeSeconds: typeof process !== "undefined" ? Math.floor(process.uptime()) : null,
+    timestamp: new Date().toISOString(),
+    cache: _CACHE_ENABLED,
+    providers: ["anihq","reanime","anikoto","animegg","animenosub","anizone","pahenime","animesalt","kaa","animedunya","animeonsen","anipm","animeheaven","mmani"]
+  };
+}
+
 function rewriteRequest(request, newPath) {
   const u = new URL(request.url);
   u.pathname = newPath;
@@ -79,6 +126,22 @@ export default {
           "Access-Control-Allow-Headers": "*",
         },
       });
+    }
+
+    // AniRadar - XCOMIX: Health + Search
+    if (path === "/health") {
+      return json(aniradarHealth(env));
+    }
+
+    if (path === "/search") {
+      const q = url.searchParams.get("q") || url.searchParams.get("query") || url.searchParams.get("search") || "";
+      const perPage = Math.min(20, Math.max(1, Number(url.searchParams.get("limit") || 10) || 10));
+      if (!q.trim()) return json({ error: "Missing ?q= . Example: /search?q=naruto" }, 400);
+      try {
+        return json(await aniradarSearch(q, perPage));
+      } catch (e) {
+        return json({ error: e.message }, 500);
+      }
     }
 
     let m = path.match(/^\/map\/(\d+)\/?$/);
@@ -295,6 +358,8 @@ export default {
         "mmani",
       ],
       routes: [
+        "/search?q=naruto",
+        "/health",
         "/map/:anilistId",
         "/episodes/:anilistId",
         "/episodes/:provider[/:provider...]/:anilistId?map=true|false",
