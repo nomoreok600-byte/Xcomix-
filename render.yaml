@@ -1,0 +1,13 @@
+services:
+    - type: web
+    name: aniradar-api
+    env: node
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+            - key: CACHE_ENABLED
+        value: false
+            - key: CORS_ENABLED
+        value: true
+            - key: CORS_ORIGIN
+        value: "*"
