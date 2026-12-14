@@ -10,8 +10,8 @@ Based on Anivexa-API by walterwhite-69.
 Original work kept. Improvements by XCOMIX.
 
 ## What we improved
-- Coming soon: Search, Health check, Provider fallback
-
+- Done: Search, Health check
+- In progress: Provider fallback
 ---
 
 </div>
