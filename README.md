@@ -4,7 +4,7 @@
 <img src="docs/logo.svg" width="80" height="80"/>
 
 
-# # AniRadar by XCOMIX
+# AniRadar by XCOMIX
 
 Based on Anivexa-API by walterwhite-69.
 Original work kept. Improvements by XCOMIX.
