@@ -4,13 +4,15 @@
 <img src="docs/logo.svg" width="80" height="80"/>
 
 
-# Anivexa API
+# # AniRadar by XCOMIX
 
-**Anime streaming aggregator API — one endpoint, all your sources.**
+Based on Anivexa-API by walterwhite-69.
+Original work kept. Improvements by XCOMIX.
 
-![Views](https://visitor-badge.laobi.icu/badge?page_id=walterwhite-69.Anivexa-API)
-[![GitHub stars](https://img.shields.io/github/stars/walterwhite-69/Anivexa-API?style=flat-square&color=yellow)](https://github.com/walterwhite-69/Anivexa-API/stargazers)
+## What we improved
+- Coming soon: Search, Health check, Provider fallback
 
+---
 
 </div>
 
